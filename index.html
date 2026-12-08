@@ -5,7 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123c2b">
-<title>SoundSticker Studio V3</title>
+<title>SoundSticker Studio V3.1</title>
+
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -26,7 +27,7 @@ button,select,input[type=number]{border:1px solid #dce8df;border-radius:11px;pad
 button{cursor:pointer;font-weight:bold}
 .primary{background:#176c49;color:white;border:0}
 .secondary{background:#eaf3ed;color:#176543}
-button:disabled{opacity:.45}
+button:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
 .row button{flex:1}
 video{width:100%;max-height:340px;background:#102d23;border-radius:14px;margin-top:15px}
@@ -41,8 +42,10 @@ footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
 @media(max-width:480px){h1{font-size:25px}.panel{padding:17px}}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
 <div class="logo">✦ SOUNDSTICKER STUDIO</div>
 <h1>Video & Sound Creator</h1>
@@ -53,7 +56,7 @@ footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
 <div class="step">01 — VIDEO</div>
 <h2>Upload Your Video</h2>
 <label class="upload">
-<input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/*">
+<input type="file" id="videoInput" accept="video/*">
 <div style="font-size:30px">🎬</div>
 <b>Choose video from Gallery</b>
 <small>MP4 / MOV / supported video</small>
@@ -78,14 +81,17 @@ footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
 <section class="panel">
 <div class="step">03 — AUDIO SETTINGS</div>
 <h2>Choose Audio Mode</h2>
+
 <label class="field" for="audioMode">Audio configuration</label>
 <select id="audioMode">
 <option value="original">Original Audio — Keep video sound</option>
 <option value="replace">Replace Audio — Use new sound only</option>
 <option value="mix">Mix Audio — Combine both sounds</option>
 </select>
+
 <label class="field" for="originalVolume">Original video volume</label>
 <input type="range" id="originalVolume" min="0" max="100" value="100">
+
 <label class="field" for="newVolume">New audio volume</label>
 <input type="range" id="newVolume" min="0" max="100" value="100">
 </section>
@@ -93,10 +99,13 @@ footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
 <section class="panel">
 <div class="step">04 — VIDEO EDITOR</div>
 <h2>Trim Your Video</h2>
+
 <label class="field" for="startTime">Start time (seconds)</label>
 <input type="number" id="startTime" min="0" step="0.1" value="0">
+
 <label class="field" for="endTime">End time (seconds)</label>
-<input type="number" id="endTime" min="1" step="0.1" value="5">
+<input type="number" id="endTime" min="0.1" step="0.1" value="5">
+
 <p class="sub">Choose a short clip for your animated sticker.</p>
 </section>
 
@@ -113,6 +122,7 @@ footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
 <div class="step">06 — ANIMATED STICKER</div>
 <h2>WhatsApp Sticker Format</h2>
 <p class="sub">Convert a short video into animated WebP. This output has no audio.</p>
+
 <label class="field" for="stickerDuration">Sticker duration</label>
 <select id="stickerDuration">
 <option value="2">2 seconds</option>
@@ -120,6 +130,7 @@ footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
 <option value="4">4 seconds</option>
 <option value="5">5 seconds</option>
 </select>
+
 <button class="primary" id="exportWebP" style="width:100%">Create Animated WebP</button>
 <a id="webpDownload" hidden class="primary" style="display:block;text-align:center;padding:13px;border-radius:10px;margin-top:12px;color:white;text-decoration:none">Download WebP</a>
 <p class="status" id="webpStatus"></p>
@@ -128,161 +139,269 @@ footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
 <section class="panel">
 <div class="step">07 — PROCESSING</div>
 <h2>Export Progress</h2>
-<div id="engineStatus" class="status">Processing engine not loaded.</div>
+<div id="engineStatus" class="status">Engine not loaded.</div>
 <div class="progress"><div id="progressBar"></div></div>
 <div class="warning">
-Video processing uses FFmpeg WebAssembly. Large videos may require substantial memory. Keep this page open during processing.
+The first export downloads the video processing engine. Keep this page open while processing.
 </div>
 </section>
 
-<footer>SOUNDSTICKER STUDIO · VERSION 3.0</footer>
+<footer>SOUNDSTICKER STUDIO · VERSION 3.1</footer>
 </div>
 
-<script type="module">
-import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
-import { fetchFile, toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js';
+<!-- FFmpeg Legacy Worker Engine -->
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
 
+<script>
 const $ = id => document.getElementById(id);
-const ffmpeg = new FFmpeg();
+
 let videoFile = null;
 let audioFile = null;
+let ffmpeg = null;
 let engineReady = false;
+let busy = false;
 let outputURLs = [];
 
-function status(id,message){$(id).textContent=message}
-function progress(value){$('progressBar').style.width=value+'%'}
+function status(id,message){
+  $(id).textContent = message;
+}
 
-$('videoInput').onchange=e=>{
- videoFile=e.target.files[0];
- if(!videoFile)return;
- $('videoPreview').src=URL.createObjectURL(videoFile);
- $('videoPreview').hidden=false;
- status('videoInfo',videoFile.name);
- $('videoPreview').onloadedmetadata=()=>{
-  const d=$('videoPreview').duration;
-  $('endTime').value=Math.min(5,d).toFixed(1);
-  $('endTime').max=d;
-  status('videoInfo',videoFile.name+' · '+d.toFixed(1)+' seconds');
- };
+function progress(value){
+  $('progressBar').style.width = value + '%';
+}
+
+function cleanName(file){
+  return file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+}
+
+function getOutputURL(data,type,name,id){
+  const url = URL.createObjectURL(new Blob([data],{type}));
+  outputURLs.push(url);
+  const link = $(id);
+  link.href = url;
+  link.download = name;
+  link.hidden = false;
+}
+
+$('videoInput').onchange = e => {
+  videoFile = e.target.files[0];
+  if(!videoFile)return;
+
+  $('videoPreview').src = URL.createObjectURL(videoFile);
+  $('videoPreview').hidden = false;
+  status('videoInfo',videoFile.name);
+
+  $('videoPreview').onloadedmetadata = () => {
+    const duration = $('videoPreview').duration;
+    $('endTime').value = Math.min(5,duration).toFixed(1);
+    $('endTime').max = duration;
+    status('videoInfo',videoFile.name+' · '+duration.toFixed(1)+' seconds');
+  };
 };
 
-$('audioInput').onchange=e=>{
- audioFile=e.target.files[0];
- if(!audioFile)return;
- $('audioPreview').src=URL.createObjectURL(audioFile);
- $('audioPreview').hidden=false;
- status('audioInfo',audioFile.name);
+$('audioInput').onchange = e => {
+  audioFile = e.target.files[0];
+  if(!audioFile)return;
+
+  $('audioPreview').src = URL.createObjectURL(audioFile);
+  $('audioPreview').hidden = false;
+  status('audioInfo',audioFile.name);
 };
 
-$('audioMode').onchange=()=>{
- const original=$('audioMode').value==='original';
- $('audioInput').disabled=original;
- $('newVolume').disabled=original;
+$('audioMode').onchange = () => {
+  const original = $('audioMode').value === 'original';
+  $('audioInput').disabled = original;
+  $('newVolume').disabled = original;
 };
 
-ffmpeg.on('progress',({progress:p})=>{
- progress(Math.max(0,Math.min(100,Math.round(p*100))));
-});
+function makeFFmpeg() {
+  if(ffmpeg)return ffmpeg;
+
+  if(!window.FFmpeg || !window.FFmpeg.createFFmpeg){
+    throw new Error('FFmpeg library could not be loaded. Check your internet connection.');
+  }
+
+  ffmpeg = window.FFmpeg.createFFmpeg({
+    log:true,
+    corePath:'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
+    progress: ({ratio}) => {
+      if(Number.isFinite(ratio)) progress(Math.round(ratio*100));
+    },
+    logger: ({message}) => {
+      if(message) status('engineStatus',message);
+    }
+  });
+
+  return ffmpeg;
+}
 
 async function loadEngine(){
- if(engineReady)return;
- status('engineStatus','Loading video engine...');
- const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
- await ffmpeg.load({
-  coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),
-  wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')
- });
- engineReady=true;
- status('engineStatus','Engine ready.');
+  const engine = makeFFmpeg();
+
+  if(engineReady)return engine;
+
+  status('engineStatus','Downloading video engine...');
+
+  try{
+    await engine.load();
+    engineReady = true;
+    status('engineStatus','Video engine ready.');
+  }catch(error){
+    ffmpeg = null;
+    throw new Error('Unable to load video engine: '+error.message);
+  }
+
+  return engine;
 }
 
 async function prepare(){
- if(!videoFile)throw Error('Please upload a video first.');
- const start=Number($('startTime').value);
- const end=Number($('endTime').value);
- const duration=end-start;
- if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||duration<=0)
-  throw Error('Please check the start and end times.');
- if(end>$('videoPreview').duration+0.1)
-  throw Error('End time exceeds video duration.');
- await loadEngine();
- await ffmpeg.writeFile('input-video',await fetchFile(videoFile));
- if(audioFile&&$('audioMode').value!=='original')
-  await ffmpeg.writeFile('input-audio',await fetchFile(audioFile));
- return {start,duration};
-}
+  if(!videoFile)throw new Error('Please upload a video first.');
 
-function saveOutput(data,type,name,id){
- const url=URL.createObjectURL(new Blob([data],{type}));
- outputURLs.push(url);
- const link=$(id);
- link.href=url;
- link.download=name;
- link.hidden=false;
-}
+  const start = Number($('startTime').value);
+  const end = Number($('endTime').value);
+  const duration = end-start;
 
-$('exportMP4').onclick=async()=>{
- const btn=$('exportMP4');
- btn.disabled=true;
- $('mp4Download').hidden=true;
- try{
-  const {start,duration}=await prepare();
-  const mode=$('audioMode').value;
-  const original=Number($('originalVolume').value)/100;
-  const added=Number($('newVolume').value)/100;
-  const args=['-ss',String(start),'-i','input-video'];
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||duration<=0){
+    throw new Error('Please check the start and end times.');
+  }
+
+  if(end > $('videoPreview').duration+0.1){
+    throw new Error('End time exceeds video duration.');
+  }
+
+  const mode = $('audioMode').value;
+
+  if(mode!=='original'&&!audioFile){
+    throw new Error('Please upload an audio file first.');
+  }
+
+  const engine = await loadEngine();
+
+  const inputName = 'input-video.'+
+    (videoFile.name.split('.').pop()||'mp4');
+
+  engine.FS('writeFile',inputName,await window.FFmpeg.fetchFile(videoFile));
+
   if(mode!=='original'){
-   if(!audioFile)throw Error('Upload an audio file first.');
-   args.push('-i','input-audio');
-  }
-  args.push('-t',String(duration),'-map','0:v:0','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p');
-  if(mode==='original'){
-   args.push('-map','0:a?','-c:a','aac','-b:a','128k');
-   if(original!==1)args.push('-af',`volume=${original}`);
-  }else if(mode==='replace'){
-   args.push('-map','1:a:0','-c:a','aac','-b:a','128k');
-   if(added!==1)args.push('-af',`volume=${added}`);
-   args.push('-shortest');
-  }else{
-   args.push('-filter_complex',`[0:a:0]volume=${original}[a0];[1:a:0]volume=${added}[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[aout]`,'-map','[aout]','-c:a','aac','-b:a','128k');
-  }
-  args.push('-movflags','+faststart','output.mp4');
-  status('mp4Status','Creating MP4...');
-  await ffmpeg.exec(args);
-  const data=await ffmpeg.readFile('output.mp4');
-  saveOutput(data,'video/mp4','sound-sticker-video.mp4','mp4Download');
-  status('mp4Status','MP4 created successfully.');
-  await ffmpeg.deleteFile('output.mp4');
- }catch(e){status('mp4Status','Error: '+e.message)}
- finally{btn.disabled=false}
-};
+    const audioName = 'input-audio.'+
+      (audioFile.name.split('.').pop()||'mp3');
 
-$('exportWebP').onclick=async()=>{
- const btn=$('exportWebP');
- btn.disabled=true;
- $('webpDownload').hidden=true;
- try{
-  if(!videoFile)throw Error('Please upload a video first.');
-  const start=Number($('startTime').value);
-  const duration=Number($('stickerDuration').value);
-  if(start<0||start+duration>$('videoPreview').duration+0.1)
-   throw Error('Sticker duration extends beyond the video.');
-  await loadEngine();
-  await ffmpeg.writeFile('input-video',await fetchFile(videoFile));
-  status('webpStatus','Creating animated WebP...');
-  await ffmpeg.exec([
-   '-ss',String(start),'-i','input-video',
-   '-t',String(duration),'-an',
-   '-vf','fps=10,scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000',
-   '-c:v','libwebp','-quality','65','-loop','0','sticker.webp'
-  ]);
-  const data=await ffmpeg.readFile('sticker.webp');
-  saveOutput(data,'image/webp','animated-sticker.webp','webpDownload');
-  status('webpStatus','Animated WebP created. Audio is not included.');
-  await ffmpeg.deleteFile('sticker.webp');
- }catch(e){status('webpStatus','Error: '+e.message)}
- finally{btn.disabled=false}
-};
+    engine.FS('writeFile',audioName,await window.FFmpeg.fetchFile(audioFile));
+    return {engine,start,duration,inputName,audioName,mode};
+  }
+
+  return {engine,start,duration,inputName,audioName:null,mode};
+}
+
+async function runExport(type){
+  if(busy)return;
+
+  busy = true;
+  const button = type==='mp4'?'exportMP4':'exportWebP';
+  $(button).disabled = true;
+  progress(0);
+
+  try{
+    const data = await prepare();
+    const {engine,start,duration,inputName,audioName,mode} = data;
+
+    if(type==='mp4'){
+      status('mp4Status','Processing MP4...');
+
+      const args = [
+        '-ss',String(start),
+        '-i',inputName,
+        '-t',String(duration),
+        '-map','0:v:0',
+        '-c:v','libx264',
+        '-preset','ultrafast',
+        '-pix_fmt','yuv420p'
+      ];
+
+      const original = Number($('originalVolume').value)/100;
+      const added = Number($('newVolume').value)/100;
+
+      if(mode==='original'){
+        args.push('-map','0:a?','-c:a','aac','-b:a','128k');
+        if(original!==1)args.push('-af',`volume=${original}`);
+      }
+
+      if(mode==='replace'){
+        args.push('-i',audioName,'-map','1:a:0','-c:a','aac','-b:a','128k');
+        if(added!==1)args.push('-af',`volume=${added}`);
+        args.push('-shortest');
+      }
+
+      if(mode==='mix'){
+        args.push(
+          '-i',audioName,
+          '-filter_complex',
+          `[0:a:0]volume=${original}[a0];[1:a:0]volume=${added}[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[aout]`,
+          '-map','[aout]',
+          '-c:a','aac','-b:a','128k'
+        );
+      }
+
+      args.push('-movflags','+faststart','output.mp4');
+
+      await engine.run(...args);
+
+      const result = engine.FS('readFile','output.mp4');
+      getOutputURL(result,'video/mp4','sound-sticker-video.mp4','mp4Download');
+
+      engine.FS('unlink','output.mp4');
+      status('mp4Status','MP4 created successfully!');
+    }
+
+    if(type==='webp'){
+      const stickerDuration = Number($('stickerDuration').value);
+
+      if(start+stickerDuration>$('videoPreview').duration+0.1){
+        throw new Error('Sticker duration extends beyond the video.');
+      }
+
+      status('webpStatus','Creating animated WebP...');
+
+      await engine.run(
+        '-ss',String(start),
+        '-i',inputName,
+        '-t',String(stickerDuration),
+        '-an',
+        '-vf','fps=10,scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000',
+        '-c:v','libwebp',
+        '-quality','65',
+        '-loop','0',
+        'sticker.webp'
+      );
+
+      const result = engine.FS('readFile','sticker.webp');
+      getOutputURL(result,'image/webp','animated-sticker.webp','webpDownload');
+
+      engine.FS('unlink','sticker.webp');
+      status('webpStatus','Animated WebP created successfully! Audio is not included.');
+    }
+
+    progress(100);
+    status('engineStatus','Processing complete.');
+
+    try{engine.FS('unlink',inputName)}catch(e){}
+    if(audioName){try{engine.FS('unlink',audioName)}catch(e){}}
+
+  }catch(error){
+    status(type==='mp4'?'mp4Status':'webpStatus','Error: '+error.message);
+    status('engineStatus','Processing failed. Check the error message above.');
+  }finally{
+    busy = false;
+    $(button).disabled = false;
+  }
+}
+
+$('exportMP4').onclick = () => runExport('mp4');
+$('exportWebP').onclick = () => runExport('webp');
+
+window.addEventListener('beforeunload',()=>{
+  outputURLs.forEach(url=>URL.revokeObjectURL(url));
+});
 </script>
 </body>
 </html>
