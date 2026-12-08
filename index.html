@@ -3,625 +3,286 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102d23">
-<title>SoundSticker Studio</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c2b">
+<title>SoundSticker Studio V3</title>
 <style>
-:root {
-  --green:#176b4b;
-  --dark:#102d23;
-  --light:#eaf4ee;
-  --muted:#718078;
-  --border:#e3ebe5;
-  --white:#ffffff;
-}
-
-* {
-  box-sizing:border-box;
-}
-
-[hidden] {
-  display:none !important;
-}
-
-body {
-  margin:0;
-  background:#f5f8f6;
-  color:var(--dark);
-  font-family:Arial,sans-serif;
-  padding:30px 16px;
-}
-
-.app {
-  max-width:760px;
-  margin:auto;
-}
-
-header {
-  margin-bottom:28px;
-}
-
-.logo {
-  font-size:12px;
-  font-weight:bold;
-  letter-spacing:2px;
-  color:var(--green);
-}
-
-h1 {
-  font-size:32px;
-  margin:12px 0 8px;
-  letter-spacing:-1px;
-}
-
-.sub {
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.6;
-}
-
-.panel {
-  background:var(--white);
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:24px;
-  margin-bottom:18px;
-  box-shadow:0 5px 25px rgba(16,45,35,.035);
-}
-
-.panel h3 {
-  font-size:17px;
-  margin:0 0 18px;
-}
-
-.number {
-  color:var(--green);
-  margin-right:7px;
-}
-
-.upload {
-  display:block;
-  border:2px dashed #bfd6c8;
-  border-radius:16px;
-  padding:28px 15px;
-  text-align:center;
-  background:#f8fbf9;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.upload:hover {
-  border-color:var(--green);
-  background:#f0f7f2;
-}
-
-.upload input {
-  display:none;
-}
-
-.upload-icon {
-  font-size:30px;
-  margin-bottom:10px;
-}
-
-.upload b {
-  display:block;
-  font-size:15px;
-}
-
-.preview {
-  width:170px;
-  height:170px;
-  border-radius:18px;
-  object-fit:contain;
-  background:#edf3ef;
-  padding:8px;
-  margin:20px auto 0;
-  display:block;
-}
-
-.preview-label {
-  text-align:center;
-  font-size:12px;
-  color:var(--muted);
-  margin-top:8px;
-}
-
-audio {
-  width:100%;
-  margin:18px 0 10px;
-}
-
-.audio-info {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  color:var(--muted);
-  font-size:13px;
-  margin:12px 0;
-  overflow-wrap:anywhere;
-}
-
-.actions {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:16px;
-}
-
-button {
-  border:0;
-  border-radius:12px;
-  padding:13px 18px;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-  transition:.2s;
-}
-
-button:disabled {
-  opacity:.45;
-  cursor:not-allowed;
-}
-
-.primary {
-  background:var(--green);
-  color:white;
-}
-
-.primary:hover:not(:disabled) {
-  background:#10583c;
-}
-
-.secondary {
-  background:var(--light);
-  color:var(--green);
-}
-
-.secondary:hover:not(:disabled) {
-  background:#dcece2;
-}
-
-.full {
-  width:100%;
-}
-
-.status {
-  font-size:13px;
-  color:var(--green);
-  margin-top:14px;
-  line-height:1.5;
-}
-
-.warning {
-  background:#fff8e8;
-  border:1px solid #f1e4bf;
-  color:#80601e;
-  padding:14px;
-  border-radius:12px;
-  font-size:13px;
-  line-height:1.6;
-  margin-top:15px;
-}
-
-.divider {
-  height:1px;
-  background:var(--border);
-  margin:20px 0;
-}
-
-footer {
-  text-align:center;
-  padding:25px 10px;
-  color:#89958e;
-  font-size:12px;
-}
-
-@media(max-width:500px) {
-  body {padding:22px 12px}
-  h1 {font-size:27px}
-  .panel {padding:19px}
-  .actions button {flex:1}
-}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;padding:22px 14px;background:#f4f8f5;color:#173d2c;font-family:Arial,sans-serif}
+.app{max-width:760px;margin:auto}
+header{margin:10px 0 28px}
+.logo{color:#168456;font-size:12px;font-weight:bold;letter-spacing:2px}
+h1{font-size:29px;margin:12px 0}
+.sub{font-size:13px;color:#78877e;line-height:1.6}
+.panel{background:white;border:1px solid #e3ebe5;border-radius:19px;padding:21px;margin-bottom:17px}
+.panel h2{font-size:17px;margin:5px 0 17px}
+.step{font-size:11px;font-weight:bold;letter-spacing:1px;color:#168456}
+.upload{display:block;padding:25px 12px;text-align:center;border:2px dashed #bed5c6;border-radius:14px;background:#f8fbf9;cursor:pointer}
+.upload input{display:none}
+.upload b{display:block;margin:8px}
+.upload small{color:#87938b}
+button,select,input[type=number]{border:1px solid #dce8df;border-radius:11px;padding:12px;font-size:13px}
+button{cursor:pointer;font-weight:bold}
+.primary{background:#176c49;color:white;border:0}
+.secondary{background:#eaf3ed;color:#176543}
+button:disabled{opacity:.45}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.row button{flex:1}
+video{width:100%;max-height:340px;background:#102d23;border-radius:14px;margin-top:15px}
+label.field{display:block;font-size:13px;margin:15px 0 7px;font-weight:bold}
+select,input[type=number]{width:100%;background:white}
+input[type=range]{width:100%;accent-color:#168456}
+.status{font-size:13px;color:#168456;line-height:1.6;margin-top:14px;overflow-wrap:anywhere}
+.warning{background:#fff8e8;color:#785a20;padding:13px;border-radius:12px;font-size:12px;line-height:1.6;margin-top:13px}
+.progress{height:7px;background:#e8eee9;border-radius:20px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;width:0;background:#168456;transition:width .3s}
+footer{text-align:center;color:#89958e;font-size:12px;padding:22px}
+@media(max-width:480px){h1{font-size:25px}.panel{padding:17px}}
 </style>
 </head>
-
 <body>
-
 <div class="app">
-
 <header>
-  <div class="logo">✦ SOUNDSTICKER STUDIO</div>
-  <h1>Create your own sound sticker.</h1>
-  <p class="sub">
-    Turn your favourite pictures and sounds into something fun.
-  </p>
+<div class="logo">✦ SOUNDSTICKER STUDIO</div>
+<h1>Video & Sound Creator</h1>
+<p class="sub">Create videos with sound and animated stickers in one place.</p>
 </header>
 
-<!-- IMAGE -->
 <section class="panel">
-
-  <h3><span class="number">01</span> Sticker Image</h3>
-
-  <label class="upload">
-    <input type="file" id="imageInput" accept="image/*">
-    <div class="upload-icon">🖼️</div>
-    <b>Upload sticker image</b>
-    <p class="sub">PNG, JPG or WebP</p>
-  </label>
-
-  <img id="imagePreview" class="preview"
-       alt="Sticker preview" hidden>
-
-  <div id="imageLabel" class="preview-label" hidden>
-    Image successfully loaded
-  </div>
-
-  <div class="actions">
-    <button class="secondary" id="removeImage" hidden>
-      Remove image
-    </button>
-  </div>
-
+<div class="step">01 — VIDEO</div>
+<h2>Upload Your Video</h2>
+<label class="upload">
+<input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/*">
+<div style="font-size:30px">🎬</div>
+<b>Choose video from Gallery</b>
+<small>MP4 / MOV / supported video</small>
+</label>
+<video id="videoPreview" controls playsinline hidden></video>
+<p class="status" id="videoInfo"></p>
 </section>
 
-<!-- AUDIO -->
 <section class="panel">
-
-  <h3><span class="number">02</span> Sticker Sound</h3>
-
-  <label class="upload">
-    <input type="file" id="audioInput" accept="audio/*">
-    <div class="upload-icon">🎵</div>
-    <b>Upload audio file</b>
-    <p class="sub">MP3, WAV, M4A and supported audio</p>
-  </label>
-
-  <audio id="audioPlayer" controls hidden></audio>
-
-  <div class="audio-info" id="audioInfo" hidden>
-    <span id="audioName"></span>
-    <span id="audioDuration"></span>
-  </div>
-
-  <div class="divider"></div>
-
-  <p class="sub">Or record your own voice</p>
-
-  <div class="actions">
-    <button class="primary" id="recordBtn">
-      🎙️ Start Recording
-    </button>
-
-    <button class="secondary" id="stopBtn" disabled>
-      Stop Recording
-    </button>
-  </div>
-
-  <p class="status" id="recordStatus">
-    Microphone is ready.
-  </p>
-
+<div class="step">02 — AUDIO</div>
+<h2>Add Your Sound</h2>
+<label class="upload">
+<input type="file" id="audioInput" accept="audio/*">
+<div style="font-size:30px">🎵</div>
+<b>Choose audio file</b>
+<small>MP3 / WAV / M4A</small>
+</label>
+<audio id="audioPreview" controls hidden style="width:100%;margin-top:15px"></audio>
+<p class="status" id="audioInfo"></p>
 </section>
 
-<!-- PREVIEW -->
 <section class="panel">
-
-  <h3><span class="number">03</span> Preview</h3>
-
-  <div style="text-align:center">
-
-    <p class="sub" id="emptyMessage">
-      Your sticker preview will appear here.
-    </p>
-
-    <img id="finalPreview" class="preview"
-         alt="Final sticker preview" hidden>
-
-    <p class="preview-label" id="finalLabel" hidden>
-      Your sticker image
-    </p>
-
-    <div class="actions" style="justify-content:center">
-      <button class="primary" id="playBtn">
-        ▶ Play Sound
-      </button>
-
-      <button class="secondary" id="stopAudioBtn">
-        ■ Stop Sound
-      </button>
-    </div>
-
-    <p class="status" id="previewStatus"></p>
-
-  </div>
-
+<div class="step">03 — AUDIO SETTINGS</div>
+<h2>Choose Audio Mode</h2>
+<label class="field" for="audioMode">Audio configuration</label>
+<select id="audioMode">
+<option value="original">Original Audio — Keep video sound</option>
+<option value="replace">Replace Audio — Use new sound only</option>
+<option value="mix">Mix Audio — Combine both sounds</option>
+</select>
+<label class="field" for="originalVolume">Original video volume</label>
+<input type="range" id="originalVolume" min="0" max="100" value="100">
+<label class="field" for="newVolume">New audio volume</label>
+<input type="range" id="newVolume" min="0" max="100" value="100">
 </section>
 
-<!-- EXPORT -->
 <section class="panel">
-
-  <h3><span class="number">04</span> Export</h3>
-
-  <p class="sub">
-    Download your sticker image and sound separately.
-  </p>
-
-  <div class="actions">
-    <button class="primary" id="downloadImage">
-      ↓ Download Image
-    </button>
-
-    <button class="secondary" id="downloadAudio">
-      ↓ Download Audio
-    </button>
-  </div>
-
-  <div class="warning">
-    Note: This version exports the image and audio as
-    separate files. It does not yet create an installable
-    WhatsApp sound sticker pack.
-  </div>
-
-  <p class="status" id="exportStatus"></p>
-
+<div class="step">04 — VIDEO EDITOR</div>
+<h2>Trim Your Video</h2>
+<label class="field" for="startTime">Start time (seconds)</label>
+<input type="number" id="startTime" min="0" step="0.1" value="0">
+<label class="field" for="endTime">End time (seconds)</label>
+<input type="number" id="endTime" min="1" step="0.1" value="5">
+<p class="sub">Choose a short clip for your animated sticker.</p>
 </section>
 
-<footer>
-  SOUNDSTICKER STUDIO · CREATE SOMETHING FUN
-</footer>
+<section class="panel">
+<div class="step">05 — EXPORT VIDEO</div>
+<h2>MP4 With Sound</h2>
+<p class="sub">Create a video with your selected audio settings.</p>
+<button class="primary" id="exportMP4" style="width:100%">Export MP4</button>
+<a id="mp4Download" hidden class="primary" style="display:block;text-align:center;padding:13px;border-radius:10px;margin-top:12px;color:white;text-decoration:none">Download MP4</a>
+<p class="status" id="mp4Status"></p>
+</section>
 
+<section class="panel">
+<div class="step">06 — ANIMATED STICKER</div>
+<h2>WhatsApp Sticker Format</h2>
+<p class="sub">Convert a short video into animated WebP. This output has no audio.</p>
+<label class="field" for="stickerDuration">Sticker duration</label>
+<select id="stickerDuration">
+<option value="2">2 seconds</option>
+<option value="3" selected>3 seconds</option>
+<option value="4">4 seconds</option>
+<option value="5">5 seconds</option>
+</select>
+<button class="primary" id="exportWebP" style="width:100%">Create Animated WebP</button>
+<a id="webpDownload" hidden class="primary" style="display:block;text-align:center;padding:13px;border-radius:10px;margin-top:12px;color:white;text-decoration:none">Download WebP</a>
+<p class="status" id="webpStatus"></p>
+</section>
+
+<section class="panel">
+<div class="step">07 — PROCESSING</div>
+<h2>Export Progress</h2>
+<div id="engineStatus" class="status">Processing engine not loaded.</div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="warning">
+Video processing uses FFmpeg WebAssembly. Large videos may require substantial memory. Keep this page open during processing.
+</div>
+</section>
+
+<footer>SOUNDSTICKER STUDIO · VERSION 3.0</footer>
 </div>
 
-<script>
+<script type="module">
+import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
+import { fetchFile, toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js';
+
 const $ = id => document.getElementById(id);
-
-let imageURL = null;
-let audioURL = null;
+const ffmpeg = new FFmpeg();
+let videoFile = null;
 let audioFile = null;
-let recorder = null;
-let recordingStream = null;
-let chunks = [];
+let engineReady = false;
+let outputURLs = [];
 
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds)) return "Unknown duration";
+function status(id,message){$(id).textContent=message}
+function progress(value){$('progressBar').style.width=value+'%'}
 
-  const min = Math.floor(seconds / 60);
-  const sec = Math.floor(seconds % 60);
+$('videoInput').onchange=e=>{
+ videoFile=e.target.files[0];
+ if(!videoFile)return;
+ $('videoPreview').src=URL.createObjectURL(videoFile);
+ $('videoPreview').hidden=false;
+ status('videoInfo',videoFile.name);
+ $('videoPreview').onloadedmetadata=()=>{
+  const d=$('videoPreview').duration;
+  $('endTime').value=Math.min(5,d).toFixed(1);
+  $('endTime').max=d;
+  status('videoInfo',videoFile.name+' · '+d.toFixed(1)+' seconds');
+ };
+};
 
-  return `${min}:${String(sec).padStart(2,"0")}`;
-}
+$('audioInput').onchange=e=>{
+ audioFile=e.target.files[0];
+ if(!audioFile)return;
+ $('audioPreview').src=URL.createObjectURL(audioFile);
+ $('audioPreview').hidden=false;
+ status('audioInfo',audioFile.name);
+};
 
-// IMAGE UPLOAD
-$("imageInput").addEventListener("change", e => {
-  const file = e.target.files[0];
+$('audioMode').onchange=()=>{
+ const original=$('audioMode').value==='original';
+ $('audioInput').disabled=original;
+ $('newVolume').disabled=original;
+};
 
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    alert("Please select an image file.");
-    return;
-  }
-
-  if (imageURL) URL.revokeObjectURL(imageURL);
-
-  imageURL = URL.createObjectURL(file);
-
-  $("imagePreview").src = imageURL;
-  $("imagePreview").hidden = false;
-
-  $("finalPreview").src = imageURL;
-  $("finalPreview").hidden = false;
-
-  $("imageLabel").hidden = false;
-  $("finalLabel").hidden = false;
-  $("emptyMessage").hidden = true;
-
-  $("removeImage").hidden = false;
-  $("previewStatus").textContent = "Image loaded successfully.";
+ffmpeg.on('progress',({progress:p})=>{
+ progress(Math.max(0,Math.min(100,Math.round(p*100))));
 });
 
-// REMOVE IMAGE
-$("removeImage").onclick = () => {
-  if (imageURL) URL.revokeObjectURL(imageURL);
-
-  imageURL = null;
-
-  $("imagePreview").hidden = true;
-  $("finalPreview").hidden = true;
-
-  $("imageLabel").hidden = true;
-  $("finalLabel").hidden = true;
-  $("emptyMessage").hidden = false;
-
-  $("removeImage").hidden = true;
-  $("imageInput").value = "";
-};
-
-// AUDIO LOAD
-function loadAudio(file) {
-  if (!file || !file.type.startsWith("audio/")) {
-    alert("Please select a valid audio file.");
-    return;
-  }
-
-  if (audioURL) URL.revokeObjectURL(audioURL);
-
-  audioFile = file;
-  audioURL = URL.createObjectURL(file);
-
-  $("audioPlayer").src = audioURL;
-  $("audioPlayer").hidden = false;
-
-  $("audioName").textContent = file.name;
-  $("audioDuration").textContent = "Loading duration...";
-  $("audioInfo").hidden = false;
-
-  $("audioPlayer").onloadedmetadata = () => {
-    $("audioDuration").textContent =
-      formatTime($("audioPlayer").duration);
-  };
-
-  $("recordStatus").textContent = "Audio ready!";
+async function loadEngine(){
+ if(engineReady)return;
+ status('engineStatus','Loading video engine...');
+ const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+ await ffmpeg.load({
+  coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),
+  wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')
+ });
+ engineReady=true;
+ status('engineStatus','Engine ready.');
 }
 
-$("audioInput").addEventListener("change", e => {
-  loadAudio(e.target.files[0]);
-});
-
-// RECORD AUDIO
-$("recordBtn").onclick = async () => {
-  if (!navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia ||
-      !window.MediaRecorder) {
-    $("recordStatus").textContent =
-      "Recording is not supported in this browser.";
-    return;
-  }
-
-  try {
-    recordingStream =
-      await navigator.mediaDevices.getUserMedia({
-        audio:true
-      });
-
-    chunks = [];
-
-    recorder = new MediaRecorder(recordingStream);
-
-    recorder.ondataavailable = e => {
-      if (e.data.size > 0) chunks.push(e.data);
-    };
-
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, {
-        type:recorder.mimeType || "audio/webm"
-      });
-
-      const extension = blob.type.includes("mp4")
-        ? "m4a"
-        : blob.type.includes("ogg")
-        ? "ogg"
-        : "webm";
-
-      const file = new File(
-        [blob],
-        "my-recording." + extension,
-        {type:blob.type}
-      );
-
-      loadAudio(file);
-
-      if (recordingStream) {
-        recordingStream.getTracks().forEach(
-          track => track.stop()
-        );
-      }
-
-      recordingStream = null;
-
-      $("recordStatus").textContent =
-        "Recording saved successfully!";
-    };
-
-    recorder.start();
-
-    $("recordBtn").disabled = true;
-    $("stopBtn").disabled = false;
-
-    $("recordStatus").textContent =
-      "🔴 Recording in progress...";
-
-  } catch(error) {
-    $("recordStatus").textContent =
-      "Microphone access denied or unavailable.";
-  }
-};
-
-// STOP RECORDING
-$("stopBtn").onclick = () => {
-  if (recorder && recorder.state === "recording") {
-    recorder.stop();
-  }
-
-  $("recordBtn").disabled = false;
-  $("stopBtn").disabled = true;
-};
-
-// PLAY SOUND
-$("playBtn").onclick = async () => {
-  if (!audioURL) {
-    $("previewStatus").textContent =
-      "Please upload or record audio first.";
-    return;
-  }
-
-  try {
-    await $("audioPlayer").play();
-    $("previewStatus").textContent = "Playing audio...";
-  } catch(error) {
-    $("previewStatus").textContent =
-      "Unable to play this audio.";
-  }
-};
-
-// STOP SOUND
-$("stopAudioBtn").onclick = () => {
-  $("audioPlayer").pause();
-  $("audioPlayer").currentTime = 0;
-
-  $("previewStatus").textContent = "Audio stopped.";
-};
-
-// DOWNLOAD
-function downloadFile(url, name) {
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = name;
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+async function prepare(){
+ if(!videoFile)throw Error('Please upload a video first.');
+ const start=Number($('startTime').value);
+ const end=Number($('endTime').value);
+ const duration=end-start;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||duration<=0)
+  throw Error('Please check the start and end times.');
+ if(end>$('videoPreview').duration+0.1)
+  throw Error('End time exceeds video duration.');
+ await loadEngine();
+ await ffmpeg.writeFile('input-video',await fetchFile(videoFile));
+ if(audioFile&&$('audioMode').value!=='original')
+  await ffmpeg.writeFile('input-audio',await fetchFile(audioFile));
+ return {start,duration};
 }
 
-// DOWNLOAD IMAGE
-$("downloadImage").onclick = () => {
-  if (!imageURL) {
-    $("exportStatus").textContent =
-      "Please upload an image first.";
-    return;
+function saveOutput(data,type,name,id){
+ const url=URL.createObjectURL(new Blob([data],{type}));
+ outputURLs.push(url);
+ const link=$(id);
+ link.href=url;
+ link.download=name;
+ link.hidden=false;
+}
+
+$('exportMP4').onclick=async()=>{
+ const btn=$('exportMP4');
+ btn.disabled=true;
+ $('mp4Download').hidden=true;
+ try{
+  const {start,duration}=await prepare();
+  const mode=$('audioMode').value;
+  const original=Number($('originalVolume').value)/100;
+  const added=Number($('newVolume').value)/100;
+  const args=['-ss',String(start),'-i','input-video'];
+  if(mode!=='original'){
+   if(!audioFile)throw Error('Upload an audio file first.');
+   args.push('-i','input-audio');
   }
-
-  const extension =
-    $("imageInput").files[0]?.name.split(".").pop() || "png";
-
-  downloadFile(imageURL, "sound-sticker." + extension);
-
-  $("exportStatus").textContent =
-    "Image download started.";
+  args.push('-t',String(duration),'-map','0:v:0','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p');
+  if(mode==='original'){
+   args.push('-map','0:a?','-c:a','aac','-b:a','128k');
+   if(original!==1)args.push('-af',`volume=${original}`);
+  }else if(mode==='replace'){
+   args.push('-map','1:a:0','-c:a','aac','-b:a','128k');
+   if(added!==1)args.push('-af',`volume=${added}`);
+   args.push('-shortest');
+  }else{
+   args.push('-filter_complex',`[0:a:0]volume=${original}[a0];[1:a:0]volume=${added}[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[aout]`,'-map','[aout]','-c:a','aac','-b:a','128k');
+  }
+  args.push('-movflags','+faststart','output.mp4');
+  status('mp4Status','Creating MP4...');
+  await ffmpeg.exec(args);
+  const data=await ffmpeg.readFile('output.mp4');
+  saveOutput(data,'video/mp4','sound-sticker-video.mp4','mp4Download');
+  status('mp4Status','MP4 created successfully.');
+  await ffmpeg.deleteFile('output.mp4');
+ }catch(e){status('mp4Status','Error: '+e.message)}
+ finally{btn.disabled=false}
 };
 
-// DOWNLOAD AUDIO
-$("downloadAudio").onclick = () => {
-  if (!audioURL || !audioFile) {
-    $("exportStatus").textContent =
-      "Please upload or record audio first.";
-    return;
-  }
-
-  downloadFile(audioURL, audioFile.name);
-
-  $("exportStatus").textContent =
-    "Audio download started.";
+$('exportWebP').onclick=async()=>{
+ const btn=$('exportWebP');
+ btn.disabled=true;
+ $('webpDownload').hidden=true;
+ try{
+  if(!videoFile)throw Error('Please upload a video first.');
+  const start=Number($('startTime').value);
+  const duration=Number($('stickerDuration').value);
+  if(start<0||start+duration>$('videoPreview').duration+0.1)
+   throw Error('Sticker duration extends beyond the video.');
+  await loadEngine();
+  await ffmpeg.writeFile('input-video',await fetchFile(videoFile));
+  status('webpStatus','Creating animated WebP...');
+  await ffmpeg.exec([
+   '-ss',String(start),'-i','input-video',
+   '-t',String(duration),'-an',
+   '-vf','fps=10,scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000',
+   '-c:v','libwebp','-quality','65','-loop','0','sticker.webp'
+  ]);
+  const data=await ffmpeg.readFile('sticker.webp');
+  saveOutput(data,'image/webp','animated-sticker.webp','webpDownload');
+  status('webpStatus','Animated WebP created. Audio is not included.');
+  await ffmpeg.deleteFile('sticker.webp');
+ }catch(e){status('webpStatus','Error: '+e.message)}
+ finally{btn.disabled=false}
 };
-
-// AUDIO ENDED
-$("audioPlayer").addEventListener("ended", () => {
-  $("previewStatus").textContent = "Audio finished.";
-});
 </script>
-
 </body>
 </html>
