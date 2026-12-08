@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoundSticker Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f5f8f6;color:#183b2c;
+ font-family:Arial,sans-serif;padding:25px 15px;
+}
+.app{max-width:760px;margin:auto}
+header{margin-bottom:28px}
+.logo{font-size:13px;color:#16845a;font-weight:bold;letter-spacing:2px}
+h1{font-size:30px;margin:10px 0}
+.sub{color:#718078;font-size:14px}
+.panel{
+ background:white;border:1px solid #e4ebe6;
+ border-radius:20px;padding:22px;margin-bottom:18px;
+ box-shadow:0 5px 20px #173b2c08;
+}
+h3{margin:0 0 16px;font-size:17px}
+.upload{
+ border:2px dashed #b9d5c5;border-radius:15px;
+ padding:28px 15px;text-align:center;
+ background:#f8fbf9;cursor:pointer;
+}
+.upload input{display:none}
+.preview{
+ width:150px;height:150px;border-radius:20px;
+ object-fit:contain;background:#edf3ef;
+ margin:15px auto;display:block;
+}
+button{
+ border:0;border-radius:12px;padding:13px 18px;
+ font-weight:bold;cursor:pointer;font-size:14px;
+}
+.primary{background:#167c53;color:white}
+.secondary{background:#eaf3ed;color:#176543}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+audio{width:100%;margin:15px 0}
+input[type=range]{width:100%;accent-color:#16845a}
+.status{color:#16845a;font-size:13px;margin-top:12px}
+footer{text-align:center;color:#89958e;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">SOUNDSTICKER STUDIO</div>
+ <h1>Create your own sound sticker.</h1>
+ <div class="sub">Turn your favourite pictures and sounds into something fun.</div>
+</header>
+
+<section class="panel">
+ <h3>01 — Sticker Image</h3>
+ <label class="upload">
+  <input type="file" id="imageInput" accept="image/*">
+  <div>🖼️</div>
+  <b>Upload sticker image</b>
+  <p class="sub">PNG, JPG or WebP</p>
+ </label>
+ <img id="imagePreview" class="preview" alt="Sticker preview" hidden>
+</section>
+
+<section class="panel">
+ <h3>02 — Sticker Sound</h3>
+ <label class="upload">
+  <input type="file" id="audioInput" accept="audio/*">
+  <div>🎵</div>
+  <b>Upload audio file</b>
+  <p class="sub">MP3, WAV, M4A and other supported audio</p>
+ </label>
+ <audio id="audioPlayer" controls hidden></audio>
+ <div id="audioInfo" class="sub"></div>
+ <div class="actions">
+  <button class="primary" id="recordBtn">🎙️ Start Recording</button>
+  <button class="secondary" id="stopBtn" disabled>Stop Recording</button>
+ </div>
+ <p class="status" id="recordStatus"></p>
+</section>
+
+<section class="panel">
+ <h3>03 — Preview</h3>
+ <div style="text-align:center">
+  <img id="finalPreview" class="preview" alt="Final sticker preview" hidden>
+  <p id="emptyMessage" class="sub">Your sticker preview will appear here.</p>
+  <button class="primary" id="playBtn">▶ Play Sound</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h3>04 — Export</h3>
+ <p class="sub">Download your image and audio as separate files.</p>
+ <div class="actions">
+  <button class="primary" id="downloadImage">Download Image</button>
+  <button class="secondary" id="downloadAudio">Download Audio</button>
+ </div>
+ <p class="status" id="exportStatus"></p>
+</section>
+
+<footer>SoundSticker Studio · Made with creativity</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let imageURL = null;
+let audioURL = null;
+let recorder = null;
+let chunks = [];
+
+$('imageInput').addEventListener('change', e => {
+ const file = e.target.files[0];
+ if (!file) return;
+ if (imageURL) URL.revokeObjectURL(imageURL);
+ imageURL = URL.createObjectURL(file);
+ $('imagePreview').src = imageURL;
+ $('imagePreview').hidden = false;
+ $('finalPreview').src = imageURL;
+ $('finalPreview').hidden = false;
+ $('emptyMessage').hidden = true;
+});
+
+function loadAudio(file) {
+ if (!file) return;
+ if (audioURL) URL.revokeObjectURL(audioURL);
+ audioURL = URL.createObjectURL(file);
+ $('audioPlayer').src = audioURL;
+ $('audioPlayer').hidden = false;
+ $('audioInfo').textContent = file.name;
+ $('recordStatus').textContent = 'Audio ready!';
+}
+
+$('audioInput').addEventListener('change', e => {
+ loadAudio(e.target.files[0]);
+});
+
+$('recordBtn').onclick = async () => {
+ try {
+  const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => {
+   const blob = new Blob(chunks,{type:recorder.mimeType || 'audio/webm'});
+   loadAudio(new File([blob],'my-sound.webm',{type:blob.type}));
+   stream.getTracks().forEach(t => t.stop());
+   $('recordStatus').textContent = 'Recording saved!';
+  };
+  recorder.start();
+  $('recordBtn').disabled = true;
+  $('stopBtn').disabled = false;
+  $('recordStatus').textContent = '🔴 Recording...';
+ } catch(err) {
+  $('recordStatus').textContent = 'Microphone unavailable. Allow microphone access.';
+ }
+};
+
+$('stopBtn').onclick = () => {
+ if (recorder && recorder.state === 'recording') recorder.stop();
+ $('recordBtn').disabled = false;
+ $('stopBtn').disabled = true;
+};
+
+$('playBtn').onclick = () => {
+ if (!audioURL) {
+  $('exportStatus').textContent = 'Please upload or record audio first.';
+  return;
+ }
+ $('audioPlayer').play();
+};
+
+function download(url,name) {
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = name;
+ a.click();
+}
+
+$('downloadImage').onclick = () => {
+ if (!imageURL) {
+  $('exportStatus').textContent = 'Please upload an image first.';
+  return;
+ }
+ download(imageURL,'sound-sticker.png');
+};
+
+$('downloadAudio').onclick = () => {
+ if (!audioURL) {
+  $('exportStatus').textContent = 'Please upload or record audio first.';
+  return;
+ }
+ download(audioURL,'sound-sticker-audio.webm');
+};
+</script>
+</body>
+</html>
